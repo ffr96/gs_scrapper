@@ -127,6 +127,11 @@ export class Scraper {
     // Determine gender based on size guide table
     productData.gender = this.inferGender($);
 
+    // Extract SKU from description if not already present
+    if (!productData.sku && productData.description) {
+      productData.sku = this.extractSKUFromDescription(productData.description);
+    }
+
     // Extract asset URLs
     productData.assets = {
       images: [],
@@ -146,20 +151,43 @@ export class Scraper {
   }
 
   /**
-   * Infer gender based on size guide table header count
+   * Extract SKU from description HTML
+   * @param {string} description - HTML description content
+   * @returns {string} Extracted SKU or empty string
+   */
+  extractSKUFromDescription(description) {
+    try {
+      // Look for pattern: SKU: [CODE] or SKU:[CODE] (handles &nbsp; and regular spaces)
+      const skuMatch = description.match(/SKU:(?:\s|&nbsp;)*([A-Z0-9\-]+)/i);
+      if (skuMatch && skuMatch[1]) {
+        return skuMatch[1].trim();
+      }
+      return '';
+    } catch (error) {
+      return '';
+    }
+  }
+
+  /**
+   * Infer gender based on size selector elements
    * @param {CheerioAPI} $ - Cheerio instance
    * @returns {string} Gender ('Mujer', 'Hombre', or '')
    */
   inferGender($) {
     try {
-      const sizeGuideHeaders = $('[data-testid="sizeGuide-component"] thead th');
-      const headerCount = sizeGuideHeaders.length;
-      
-      if (headerCount > 3) {
+      // Check if XXS size exists (women's sizing)
+      const xxsSize = $('[data-testid="pdp-size-xxs-select"]');
+      if (xxsSize.length > 0) {
         return 'Mujer';
-      } else if (headerCount > 0) {
+      }
+      
+      // Check if 3XL size exists (men's sizing)
+      const xxxlSize = $('[data-testid="pdp-size-3xl-select"]');
+      if (xxxlSize.length > 0) {
         return 'Hombre';
       }
+      
+      // Default to empty if neither found (e.g., Accesorios)
       return '';
     } catch (error) {
       return '';

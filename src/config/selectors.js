@@ -16,6 +16,6 @@ export const selectors = {
   // Asset selectors
   assets: {
     images: '[class^="image-gallery_gallery-container"] img',
-    videos: '[class^="image-gallery_gallery-container"] video',
+    videos: '[class^="image-gallery_gallery-container"] video source',
   },
 };

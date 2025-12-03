@@ -14,9 +14,37 @@ async function main() {
   // Replace these with your actual product URLs
   const urls = [
     'https://www.gymshark.com/products/gymshark-varsity-tech-t-shirt-ss-tops-red-ss25',
-    // 'https://example.com/product/2',
-    // Add more URLs as needed
-  ];
+    // "https://www.gymshark.com/products/gymshark-ribbed-tank-3-pack-white-ss24",
+    // "https://www.gymshark.com/products/gymshark-crew-socks-5pk-white-ss23",
+    // "https://www.gymshark.com/products/gymshark-crew-socks-5pk-black-ss23",
+    // "https://www.gymshark.com/products/gymshark-rest-day-seamless-modal-boat-neck-crop-top-crop-tops-pink-ss25",
+    // "https://www.gymshark.com/products/gymshark-vital-seamless-7-shorts-black-marl-aw24",
+    // "https://www.gymshark.com/products/gymshark-everyday-seamless-shorts-blue-aw23",
+    // "https://www.gymshark.com/products/gymshark-luxe-seamless-shorts-muted-coral-marl-ss25",
+    // "https://www.gymshark.com/products/gymshark-sport-seamless-sports-bra-sports-bras",
+    // "https://www.gymshark.com/products/gymshark-everyday-seamless-racerback-sports-bra-sports-bras-blue-aw25",
+    // "https://www.gymshark.com/products/gymshark-vital-seamless-sports-bra-black-marl-aw24",
+    // "https://www.gymshark.com/products/gymshark-vital-seamless-sports-bra-black-marl-aw24",
+    // "https://www.gymshark.com/products/gymshark-double-up-sports-bra-white-ss24",
+    // "https://www.gymshark.com/products/gymshark-double-up-sports-bra-white-ss24",
+    // "https://www.gymshark.com/products/gymshark-everyday-seamless-crop-tank-soft-white-ss25",
+    // "https://www.gymshark.com/products/gymshark-everyday-seamless-crop-tank-soft-white-ss25",
+    // "https://www.gymshark.com/products/gymshark-everyday-seamless-leggings-black-aw23",
+    // "https://www.gymshark.com/products/gymshark-everyday-seamless-leggings-black-aw23",
+    // "https://www.gymshark.com/products/gymshark-everyday-foldover-leggings-black-aw24",
+    // "https://www.gymshark.com/products/gymshark-everyday-foldover-leggings-black-aw24",
+    // "https://www.gymshark.com/products/gymshark-everyday-seamless-all-in-one-black-a24",
+    // "https://www.gymshark.com/products/gymshark-everyday-seamless-all-in-one-black-a24",
+    // "https://www.gymshark.com/products/gymshark-vital-seamless-2-0-light-t-shirt-ss-tops-green-aw25-1",
+    // "https://www.gymshark.com/products/gymshark-vital-seamless-2-0-light-t-shirt-black-marl-ss22",
+    // "https://www.gymshark.com/products/gymshark-training-oversized-t-shirt-ss-tops-blue-aw25",
+    // "https://www.gymshark.com/products/gymshark-training-oversized-t-shirt-ss-tops-blue-aw25",
+    // "https://www.gymshark.com/products/gymshark-training-oversized-t-shirt-white-logo",
+    // "https://www.gymshark.com/products/gymshark-training-oversized-t-shirt-white-logo",
+    // "https://www.gymshark.com/products/gymshark-silicone-lifting-straps-equipment-pink-aw25",
+    // "https://www.gymshark.com/products/gymshark-silicone-lifting-straps-onyx-grey-ss25",
+    // "https://www.gymshark.com/products/gymshark-silicone-lifting-straps-equipment-blue-aw25"
+];
 
   try {
     // Initialize modules
