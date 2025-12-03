@@ -1,0 +1,7 @@
+node_modules/
+downloads/
+output/
+*.csv
+.env
+.DS_Store
+*.log
