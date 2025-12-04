@@ -1,6 +1,8 @@
 import axios from 'axios';
 import * as cheerio from 'cheerio';
 import { selectors } from '../config/selectors.js';
+import { getDefaultVariants, getVariantStock } from '../utils/variantConfig.js';
+import { inferCategoryAndWeight } from '../utils/categoryWeight.js';
 
 /**
  * Main scraper class for extracting data from web pages
@@ -126,10 +128,20 @@ export class Scraper {
 
     // Determine gender based on size guide table
     productData.gender = this.inferGender($);
+    
+    // Append color to title if color exists
+    if (productData.color && productData.title) {
+      productData.title = `${productData.title} ${productData.color}`;
+    }
 
     // Extract SKU from description if not already present
     if (!productData.sku && productData.description) {
       productData.sku = this.extractSKUFromDescription(productData.description);
+    }
+    
+    // Generate SKU from title if still not found
+    if (!productData.sku && productData.title) {
+      productData.sku = this.generateSKUFromTitle(productData.title);
     }
 
     // Extract asset URLs
@@ -157,14 +169,40 @@ export class Scraper {
    */
   extractSKUFromDescription(description) {
     try {
-      // Look for pattern: SKU: [CODE] or SKU:[CODE] (handles &nbsp; and regular spaces)
-      const skuMatch = description.match(/SKU:(?:\s|&nbsp;)*([A-Z0-9\-]+)/i);
+      // Look for pattern: SKU: [CODE] or SKU:[CODE] (handles &nbsp;, spaces, and HTML tags like <span>)
+      // Matches: "SKU: A3B3A-RBWV", "SKU:&nbsp;A3B3A-RBWV", "SKU: <span>B3B5I-KCQX</span>"
+      const skuMatch = description.match(/SKU:(?:\s|&nbsp;|<[^>]*>)*([A-Z0-9\-]+)/i);
       if (skuMatch && skuMatch[1]) {
         return skuMatch[1].trim();
       }
       return '';
     } catch (error) {
       return '';
+    }
+  }
+
+  /**
+   * Generate SKU from product title
+   * Takes first two letters of each word
+   * @param {string} title - Product title
+   * @returns {string} Generated SKU
+   */
+  generateSKUFromTitle(title) {
+    try {
+      // Remove special characters and split into words
+      const words = title
+        .replace(/[^\w\s]/g, '')
+        .split(/\s+/)
+        .filter(word => word.length > 0);
+      
+      // Take first two letters of each word
+      const sku = words
+        .map(word => word.substring(0, 2).toUpperCase())
+        .join('');
+      
+      return sku || 'PROD';
+    } catch (error) {
+      return 'PROD';
     }
   }
 
@@ -207,6 +245,58 @@ export class Scraper {
         console.log(`Scraping: ${url}`);
         const data = await this.scrapeProduct(url);
         results.push(data);
+        
+        // Add a small delay to avoid overwhelming the server
+        await new Promise(resolve => setTimeout(resolve, 1000));
+      } catch (error) {
+        console.error(`Error scraping ${url}: ${error.message}`);
+        results.push({
+          url: url,
+          error: error.message,
+          scrapedAt: new Date().toISOString()
+        });
+      }
+    }
+
+    return results;
+  }
+
+  /**
+   * Scrape multiple products with automatic default variants
+   * @param {Array<string>} urls - Array of URLs to scrape
+   * @returns {Promise<Array<Object>>} Array of scraped data including default variants
+   */
+  async scrapeMultipleWithDefaultVariants(urls) {
+    const results = [];
+    
+    for (const url of urls) {
+      try {
+        console.log(`Scraping: ${url}`);
+        const baseData = await this.scrapeProduct(url);
+        
+        // Infer category from title
+        const { category } = inferCategoryAndWeight(baseData.title);
+        
+        // Get default variants based on gender, category, and title
+        const variants = getDefaultVariants(baseData.gender, category, baseData.title);
+        
+        // If no variants (e.g., accessories without sizing), add base product only
+        if (variants.length === 0) {
+          results.push(baseData);
+        } else {
+          // Create an entry for each variant with appropriate stock
+          for (const variant of variants) {
+            const stock = getVariantStock(variant);
+            const variantData = {
+              ...baseData,
+              variant: variant,
+              variantName: variant,
+              stock: stock
+            };
+            results.push(variantData);
+            console.log(`  + Variant: ${variant} (Stock: ${stock})`);
+          }
+        }
         
         // Add a small delay to avoid overwhelming the server
         await new Promise(resolve => setTimeout(resolve, 1000));

@@ -1,6 +1,7 @@
 import { createObjectCsvWriter } from 'csv-writer';
 import fs from 'fs';
 import path from 'path';
+import xlsx from 'xlsx';
 import { inferCategoryAndWeight } from '../utils/categoryWeight.js';
 
 /**
@@ -48,21 +49,28 @@ export class CSVBuilder {
       fullCategory = `${productData.gender} > ${category}`;
     }
 
+    // Use variant stock if provided, otherwise default to 1
+    const stock = productData.stock !== undefined ? productData.stock : 1;
+    
+    // Build variant fields
+    const variantName = productData.variant ? 'Talle' : '';
+    const variantValue = productData.variant || '';
+
     // Build the structured data with exact required headers in order
     const processedData = {
       'SKU (OBLIGATORIO)': productData.sku || '',
       'Nombre del producto': productData.title || '',
-      'Precio': 0, // Always 0 by default
+      'Precio': productData.price || 0,
       'Oferta': '',
-      'Stock': 1, // Always 1
+      'Stock': stock,
       'Visibilidad (Visible o Oculto)': 'Visible', // Always visible
       'Descripción': productData.description || '', // Raw HTML
       'Peso en KG': weight,
       'Alto en CM': '10',
       'Ancho en CM': '10',
       'Profundidad en CM': '2',
-      'Nombre de variante #1': '',
-      'Opción de variante #1': '',
+      'Nombre de variante #1': variantName,
+      'Opción de variante #1': variantValue,
       'Nombre de variante #2': '',
       'Opción de variante #2': '',
       'Nombre de variante #3': '',
@@ -166,9 +174,10 @@ export class CSVBuilder {
    * Write data to CSV file
    * @param {Array<Object>} data - Array of objects to write
    * @param {string} filename - Output filename (optional)
-   * @returns {Promise<string>} Path to created CSV file
+   * @param {Object} config - Configuration object with generation flags
+   * @returns {Promise<Object>} Object with csvPath and xlsxPath
    */
-  async writeCSV(data, filename = null) {
+  async writeCSV(data, filename = null, config = {}) {
     if (!data || data.length === 0) {
       throw new Error('No data to write to CSV');
     }
@@ -178,20 +187,56 @@ export class CSVBuilder {
     // Prepare all data objects with required fields
     const preparedData = data.map(item => this.prepareProductData(item));
     
-    // Extract headers from the prepared data
-    const headers = this.extractHeaders(preparedData);
+    let csvPath = null;
+    let xlsxPath = null;
 
-    // Create CSV writer
-    const csvWriter = createObjectCsvWriter({
-      path: outputPath,
-      header: headers
-    });
+    // Generate CSV if enabled
+    if (config.generateCSV !== false) {
+      // Extract headers from the prepared data
+      const headers = this.extractHeaders(preparedData);
 
-    // Write the data
-    await csvWriter.writeRecords(preparedData);
+      // Create CSV writer
+      const csvWriter = createObjectCsvWriter({
+        path: outputPath,
+        header: headers
+      });
 
-    console.log(`CSV file created: ${outputPath}`);
-    return outputPath;
+      // Write the data
+      await csvWriter.writeRecords(preparedData);
+
+      console.log(`CSV file created: ${outputPath}`);
+      csvPath = outputPath;
+    }
+    
+    // Generate XLSX if enabled
+    if (config.generateXLSX !== false) {
+      xlsxPath = await this.writeXLSX(preparedData, outputPath);
+    }
+    
+    return { csvPath, xlsxPath };
+  }
+
+  /**
+   * Write data to XLSX file
+   * @param {Array<Object>} preparedData - Prepared data objects
+   * @param {string} csvPath - CSV file path to derive XLSX path
+   * @returns {Promise<string>} Path to created XLSX file
+   */
+  async writeXLSX(preparedData, csvPath) {
+    const xlsxPath = csvPath.replace('.csv', '.xlsx');
+    
+    // Create worksheet from prepared data
+    const worksheet = xlsx.utils.json_to_sheet(preparedData);
+    
+    // Create workbook
+    const workbook = xlsx.utils.book_new();
+    xlsx.utils.book_append_sheet(workbook, worksheet, 'Products');
+    
+    // Write file
+    xlsx.writeFile(workbook, xlsxPath);
+    
+    console.log(`XLSX file created: ${xlsxPath}`);
+    return xlsxPath;
   }
 
   /**

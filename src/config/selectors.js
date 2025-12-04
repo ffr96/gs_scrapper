@@ -7,10 +7,11 @@ export const selectors = {
   // Product information selectors
   product: {
     title: '[data-testid="pdp-title-read"]',
-    price: '',
+    price: '[data-testid="pdp-totalValue-read"] div',
     description: '[data-testid="infoSheet-content-description-read"]',
     sku: '',
     category: '',
+    color: '[data-testid="pdp-colour-read"]',
   },
 
   // Asset selectors

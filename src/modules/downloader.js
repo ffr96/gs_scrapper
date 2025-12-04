@@ -128,9 +128,10 @@ export class AssetDownloader {
    * Download all assets for a product
    * @param {Object} productData - Product data containing asset URLs
    * @param {string} productId - Unique identifier for the product (uses product title if not provided)
+   * @param {Object} config - Configuration object with download flags
    * @returns {Promise<Object>} Download summary
    */
-  async downloadProductAssets(productData, productId = null) {
+  async downloadProductAssets(productData, productId = null, config = {}) {
     // Create directory name from product title or use productId
     let dirName;
     if (productId) {
@@ -160,8 +161,8 @@ export class AssetDownloader {
       }
     };
 
-    // Download images
-    if (productData.assets && productData.assets.images && productData.assets.images.length > 0) {
+    // Download images (if enabled)
+    if (config.downloadImages !== false && productData.assets && productData.assets.images && productData.assets.images.length > 0) {
       const imagesDir = path.join(productDir, 'images');
       summary.stats.totalImages = productData.assets.images.length;
       
@@ -175,8 +176,8 @@ export class AssetDownloader {
       summary.stats.downloadedImages = imageResults.filter(r => r.success).length;
     }
 
-    // Download videos
-    if (productData.assets && productData.assets.videos && productData.assets.videos.length > 0) {
+    // Download videos (if enabled)
+    if (config.downloadVideos !== false && productData.assets && productData.assets.videos && productData.assets.videos.length > 0) {
       const videosDir = path.join(productDir, 'videos');
       summary.stats.totalVideos = productData.assets.videos.length;
       
