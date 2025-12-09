@@ -8,6 +8,7 @@ export const selectors = {
   product: {
     title: '[data-testid="pdp-title-read"]',
     price: '[data-testid="pdp-totalValue-read"] div',
+    sale_price: '[data-testid="pdp-compareAtValue-read"]',
     description: '[data-testid="infoSheet-content-description-read"]',
     sku: '',
     category: '',

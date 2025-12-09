@@ -108,6 +108,11 @@ export class Scraper {
         // Extract raw HTML for description field
         if (key === 'description') {
           productData[key] = this.extractHTML($, selector);
+        } else if (key === 'price' || key === 'sale_price') {
+          // Extract price and clean it (remove currency symbols, convert to number)
+          const priceText = this.extractText($, selector);
+          const priceMatch = priceText.match(/[\d,]+\.?\d*/);
+          productData[key] = priceMatch ? parseFloat(priceMatch[0].replace(/,/g, '')) : '';
         } else {
           productData[key] = this.extractText($, selector);
         }
@@ -128,6 +133,19 @@ export class Scraper {
 
     // Determine gender based on size guide table
     productData.gender = this.inferGender($);
+    
+    // Swap price and sale_price if sale_price exists
+    // Price should be the original (higher) price, sale_price should be the discounted (lower) price
+    if (productData.price && productData.sale_price) {
+      const currentPrice = productData.price;
+      const compareAtPrice = productData.sale_price;
+      
+      // If sale_price is higher, swap them (price = original, sale_price = discounted)
+      if (compareAtPrice > currentPrice) {
+        productData.price = compareAtPrice;
+        productData.sale_price = currentPrice;
+      }
+    }
     
     // Append color to title if color exists
     if (productData.color && productData.title) {

@@ -61,7 +61,7 @@ export class CSVBuilder {
       'SKU (OBLIGATORIO)': productData.sku || '',
       'Nombre del producto': productData.title || '',
       'Precio': productData.price || 0,
-      'Oferta': '',
+      'Oferta': productData.sale_price || '',
       'Stock': stock,
       'Visibilidad (Visible o Oculto)': 'Visible', // Always visible
       'Descripción': productData.description || '', // Raw HTML
